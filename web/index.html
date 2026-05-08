@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PHISH INTEL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:       #06070a;
+    --s1:       #0d1117;
+    --s2:       #161b22;
+    --border:   #1c2333;
+    --text:     #c9d1d9;
+    --muted:    #6e7681;
+    --accent:   #f0b429;
+    --danger:   #ff5555;
+    --safe:     #3fb950;
+    --link:     #58a6ff;
+    --font-ui:  'IBM Plex Sans Condensed', sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+  }
+
+  html, body { height: 100%; overflow: hidden; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── TOP BAR ── */
+  header {
+    height: 44px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    background: var(--s1);
+    padding: 0 16px;
+    z-index: 10;
+  }
+
+  .logo {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    color: var(--accent);
+    margin-right: 24px;
+    flex-shrink: 0;
+  }
+
+  .stat-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 12px;
+    height: 44px;
+    border-left: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .06em;
+  }
+  .stat-pill b { color: var(--text); font-weight: 600; }
+
+  .spacer { flex: 1; }
+
+  .days-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-left: 1px solid var(--border);
+    padding-left: 16px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+  .days-control select {
+    background: var(--s2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: 11px;
+    padding: 3px 6px;
+    border-radius: 3px;
+    cursor: pointer;
+    outline: none;
+  }
+  .days-control select:focus { border-color: var(--accent); }
+
+  /* ── THREE-PANEL LAYOUT ── */
+  .panels {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 280px 1fr 1fr;
+    overflow: hidden;
+  }
+
+  .panel {
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .panel:last-child { border-right: none; }
+
+  .panel-header {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--s1);
+    flex-shrink: 0;
+  }
+  .panel-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .panel-count {
+    font-size: 10px;
+    color: var(--accent);
+    font-weight: 600;
+    font-family: var(--font-mono);
+  }
+
+  .panel-body { flex: 1; overflow-y: auto; }
+  .panel-body::-webkit-scrollbar { width: 4px; }
+  .panel-body::-webkit-scrollbar-track { background: transparent; }
+  .panel-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* ── CONTRACT LIST ITEM ── */
+  .contract-item {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background .1s;
+    border-left: 3px solid transparent;
+    position: relative;
+  }
+  .contract-item:hover { background: var(--s1); }
+  .contract-item.active {
+    background: var(--s2);
+    border-left-color: var(--accent);
+  }
+  .contract-item .addr {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .contract-item .addr .symbol-badge {
+    font-size: 9px;
+    font-weight: 600;
+    padding: 1px 5px;
+    border-radius: 2px;
+    background: rgba(240, 180, 41, .15);
+    color: var(--accent);
+    letter-spacing: .06em;
+    font-family: var(--font-ui);
+  }
+  .contract-item .meta {
+    margin-top: 4px;
+    display: flex;
+    gap: 10px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .contract-item .meta .victims {
+    color: var(--danger);
+    font-weight: 600;
+  }
+
+  /* ── DETAIL / DRILL PANELS ── */
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    gap: 8px;
+    color: var(--muted);
+  }
+  .empty-state .icon { font-size: 28px; opacity: .3; }
+  .empty-state p { font-size: 12px; }
+
+  /* Contract detail header block */
+  .detail-hero {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--s1);
+  }
+  .detail-hero .contract-addr {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .detail-hero .stats-row {
+    display: flex;
+    gap: 20px;
+  }
+  .detail-hero .stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .detail-hero .stat label {
+    font-size: 9px;
+    letter-spacing: .1em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .detail-hero .stat value {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .detail-hero .stat value.danger { color: var(--danger); }
+  .detail-hero .stat value.accent { color: var(--accent); }
+
+  /* Section label */
+  .section-label {
+    padding: 8px 14px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    color: var(--muted);
+    text-transform: uppercase;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Collection wallet row */
+  .cw-row {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background .1s;
+    border-left: 3px solid transparent;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 12px;
+    align-items: center;
+  }
+  .cw-row:hover { background: var(--s1); }
+  .cw-row.active {
+    background: var(--s2);
+    border-left-color: var(--link);
+  }
+  .cw-row .addr {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--link);
+  }
+  .cw-row .cw-meta {
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    gap: 10px;
+  }
+  .cw-row .cw-meta .vc { color: var(--accent); font-weight: 600; }
+  .cw-row .forwarded {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text);
+    text-align: right;
+  }
+
+  /* Sender / source rows */
+  .sender-row {
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background .1s;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 12px;
+    align-items: center;
+    border-left: 3px solid transparent;
+  }
+  .sender-row:hover { background: var(--s1); }
+  .sender-row.active { background: var(--s2); border-left-color: var(--safe); }
+  .sender-row .addr {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--safe);
+  }
+  .sender-row .s-meta {
+    font-size: 10px;
+    color: var(--muted);
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .sender-row .s-meta .token-badge {
+    padding: 1px 4px;
+    background: rgba(63, 185, 80, .12);
+    color: var(--safe);
+    border-radius: 2px;
+    font-size: 9px;
+    font-weight: 600;
+    font-family: var(--font-ui);
+    letter-spacing: .06em;
+  }
+  .sender-row .amount {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text);
+    text-align: right;
+  }
+  .sender-row .amount.large { color: var(--accent); }
+
+  /* Source rows (victims) */
+  .source-row {
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background .1s;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 12px;
+    align-items: center;
+    border-left: 3px solid transparent;
+  }
+  .source-row:hover { background: var(--s1); }
+  .source-row .addr { font-family: var(--font-mono); font-size: 11px; color: var(--text); }
+  .source-row .s-meta { font-size: 10px; color: var(--muted); }
+  .source-row .s-meta .token-badge {
+    padding: 1px 4px;
+    background: rgba(88, 166, 255, .12);
+    color: var(--link);
+    border-radius: 2px;
+    font-size: 9px;
+    font-weight: 600;
+    font-family: var(--font-ui);
+    letter-spacing: .06em;
+  }
+  .source-row .amount { font-family: var(--font-mono); font-size: 11px; color: var(--text); text-align: right; }
+  .source-row .amount.dust { color: var(--muted); font-size: 10px; }
+
+  /* ── ADDRESS COPY CHIP ── */
+  .addr-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .addr-chip .copy-btn {
+    opacity: 0;
+    transition: opacity .15s;
+    font-size: 10px;
+    color: var(--muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0 2px;
+    font-family: var(--font-mono);
+  }
+  .addr-chip:hover .copy-btn { opacity: 1; }
+  .addr-chip .copy-btn.copied { color: var(--safe); }
+
+  /* ── PANEL RIGHT HEADER (BREADCRUMB) ── */
+  .breadcrumb {
+    padding: 8px 14px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    font-size: 10px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .breadcrumb span { color: var(--accent); font-family: var(--font-mono); font-size: 10px; }
+  .breadcrumb .sep { color: var(--border); }
+
+  /* ── LOADING ── */
+  .loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 80px;
+    gap: 4px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+  .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--accent); animation: pulse 1s ease-in-out infinite; }
+  .dot:nth-child(2) { animation-delay: .15s; }
+  .dot:nth-child(3) { animation-delay: .3s; }
+  @keyframes pulse { 0%,100% { opacity: .2; transform: scale(.8); } 50% { opacity: 1; transform: scale(1); } }
+
+  /* ── VANITY MODAL ── */
+  #modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.65);
+    z-index: 100;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  #modal-overlay.open { display: flex; }
+  #modal-box {
+    width: 100%;
+    max-width: 720px;
+    max-height: 70vh;
+    background: var(--s1);
+    border: 1px solid var(--border);
+    border-bottom: none;
+    border-radius: 6px 6px 0 0;
+    display: flex;
+    flex-direction: column;
+    animation: slideUp .22s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  #modal-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  #modal-header .title { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+  #modal-header .addr { font-family: var(--font-mono); font-size: 11px; color: var(--text); }
+  #modal-close { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 16px; padding: 0 4px; }
+  #modal-close:hover { color: var(--text); }
+  #modal-body { flex: 1; overflow-y: auto; }
+
+  /* ── ANIMATIONS ── */
+  .contract-item { animation: fadeSlide .18s ease both; }
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateX(-8px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  /* ── ETHERSCAN LINK ── */
+  .escan {
+    font-size: 9px;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: .04em;
+    padding: 1px 4px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    transition: color .1s, border-color .1s;
+    font-family: var(--font-ui);
+  }
+  .escan:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* ── NO RESULTS ── */
+  .no-results {
+    padding: 20px 14px;
+    color: var(--muted);
+    font-size: 11px;
+    text-align: center;
+  }
+
+  /* ── TOOLTIP ── */
+  [title] { cursor: default; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">⬡ PHISH INTEL</div>
+  <div class="stat-pill">TRANSFERS <b id="stat-transfers">—</b></div>
+  <div class="stat-pill">CONTRACTS <b id="stat-contracts">—</b></div>
+  <div class="stat-pill">BLOCK <b id="stat-block">—</b></div>
+  <div class="spacer"></div>
+  <div class="days-control">
+    WINDOW
+    <select id="days-select">
+      <option value="3">3 days</option>
+      <option value="7">7 days</option>
+      <option value="10" selected>10 days</option>
+      <option value="30">30 days</option>
+    </select>
+  </div>
+</header>
+
+<div class="panels">
+
+  <!-- PANEL 1: Contracts -->
+  <div class="panel" id="p-contracts">
+    <div class="panel-header">
+      <span class="panel-title">Phishing Contracts</span>
+      <span class="panel-count" id="contracts-count"></span>
+    </div>
+    <div class="panel-body" id="contracts-list">
+      <div class="loading"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+    </div>
+  </div>
+
+  <!-- PANEL 2: Contract detail -->
+  <div class="panel" id="p-detail">
+    <div class="panel-header">
+      <span class="panel-title">Contract Detail</span>
+    </div>
+    <div class="panel-body" id="detail-body">
+      <div class="empty-state">
+        <div class="icon">◎</div>
+        <p>Select a contract</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL 3: Drill-down -->
+  <div class="panel" id="p-drill">
+    <div class="panel-header">
+      <span class="panel-title">Drill Down</span>
+    </div>
+    <div class="panel-body" id="drill-body">
+      <div class="empty-state">
+        <div class="icon">◉</div>
+        <p>Select a collection wallet</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Vanity wallet modal -->
+<div id="modal-overlay">
+  <div id="modal-box">
+    <div id="modal-header">
+      <div>
+        <div class="title">Vanity Wallet — Incoming Sources</div>
+        <div class="addr" id="modal-addr"></div>
+      </div>
+      <button id="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modal-body">
+      <div class="loading"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────────────
+const S = {
+  days: 10,
+  selectedContract: null,
+  selectedCollection: null,
+}
+
+// ── Utils ──────────────────────────────────────────────────────────────────────
+const q = s => document.querySelector(s)
+const qs = s => document.querySelectorAll(s)
+
+function fmt(n) {
+  if (n === null || n === undefined || isNaN(n)) return '—'
+  if (n === 0) return '0'
+  if (n >= 1e12) return (n/1e12).toFixed(2) + 'T'
+  if (n >= 1e9)  return (n/1e9).toFixed(2) + 'B'
+  if (n >= 1e6)  return (n/1e6).toFixed(2) + 'M'
+  if (n >= 1e3)  return (n/1e3).toFixed(1) + 'K'
+  if (n < 0.0001 && n > 0) return n.toExponential(2)
+  return n.toFixed(4).replace(/\.?0+$/, '')
+}
+
+function fmtInt(n) {
+  if (!n) return '0'
+  return n.toLocaleString()
+}
+
+function shortAddr(a) {
+  if (!a || a.length < 12) return a
+  return a.slice(0,6) + '…' + a.slice(-4)
+}
+
+function addrChip(addr, colorClass) {
+  const color = colorClass || ''
+  return `<span class="addr-chip">
+    <span class="${color}" title="${addr}">${shortAddr(addr)}</span>
+    <a href="https://etherscan.io/address/${addr}" target="_blank" class="escan">↗</a>
+    <button class="copy-btn" onclick="copyAddr(event,'${addr}')">⎘</button>
+  </span>`
+}
+
+function copyAddr(e, addr) {
+  e.stopPropagation()
+  navigator.clipboard.writeText(addr).catch(()=>{})
+  const btn = e.target
+  btn.textContent = '✓'
+  btn.classList.add('copied')
+  setTimeout(() => { btn.textContent = '⎘'; btn.classList.remove('copied') }, 1500)
+}
+
+function loading() {
+  return `<div class="loading"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`
+}
+
+// ── API ────────────────────────────────────────────────────────────────────────
+async function api(path) {
+  const sep = path.includes('?') ? '&' : '?'
+  const r = await fetch(`/api/${path}${sep}days=${S.days}`)
+  if (!r.ok) throw new Error(await r.text())
+  return r.json()
+}
+
+// ── Boot ───────────────────────────────────────────────────────────────────────
+async function boot() {
+  loadStats()
+  loadContracts()
+  document.getElementById('days-select').addEventListener('change', e => {
+    S.days = parseInt(e.target.value)
+    S.selectedContract = null
+    S.selectedCollection = null
+    resetDetail()
+    resetDrill()
+    loadStats()
+    loadContracts()
+  })
+}
+
+async function loadStats() {
+  try {
+    const s = await api('stats')
+    q('#stat-transfers').textContent = fmt(s.total_transfers)
+    q('#stat-contracts').textContent = fmt(s.total_contracts)
+    q('#stat-block').textContent = fmtInt(s.latest_block)
+  } catch(e) {}
+}
+
+async function loadContracts() {
+  const list = q('#contracts-list')
+  list.innerHTML = loading()
+  try {
+    const contracts = await api('contracts?min_recipients=100')
+    q('#contracts-count').textContent = contracts.length
+    if (!contracts.length) {
+      list.innerHTML = `<div class="no-results">No phishing contracts detected</div>`
+      return
+    }
+    list.innerHTML = contracts.map((c, i) => `
+      <div class="contract-item" data-addr="${c.contract}"
+           style="animation-delay:${Math.min(i*12,300)}ms"
+           onclick="selectContract('${c.contract}')">
+        <div class="addr">
+          ${shortAddr(c.contract)}
+          ${c.symbol ? `<span class="symbol-badge">${c.symbol}</span>` : ''}
+        </div>
+        <div class="meta">
+          <span class="victims">${fmtInt(c.unique_recipients)} victims</span>
+          <span>${fmtInt(c.total_transfers)} txs</span>
+        </div>
+      </div>
+    `).join('')
+  } catch(e) {
+    list.innerHTML = `<div class="no-results">Error: ${e.message}</div>`
+  }
+}
+
+// ── Contract selection ─────────────────────────────────────────────────────────
+async function selectContract(addr) {
+  S.selectedContract = addr
+  S.selectedCollection = null
+
+  qs('.contract-item').forEach(el => el.classList.remove('active'))
+  const el = q(`.contract-item[data-addr="${addr}"]`)
+  if (el) el.classList.add('active')
+
+  resetDrill()
+  const body = q('#detail-body')
+  body.innerHTML = loading()
+
+  try {
+    const d = await api(`contracts/${addr}`)
+    renderContractDetail(d)
+  } catch(e) {
+    body.innerHTML = `<div class="no-results">Error: ${e.message}</div>`
+  }
+}
+
+function renderContractDetail(d) {
+  const body = q('#detail-body')
+  const noCollection = !d.collection_wallets || d.collection_wallets.length === 0
+
+  body.innerHTML = `
+    <div class="detail-hero">
+      <div class="contract-addr">
+        ${addrChip(d.contract, 'text')}
+        ${d.symbol ? `<span class="symbol-badge">${d.symbol}</span>` : '<span style="color:var(--muted);font-size:10px">UNKNOWN TOKEN</span>'}
+      </div>
+      <div class="stats-row">
+        <div class="stat">
+          <label>Vanity Wallets</label>
+          <value class="danger">${fmtInt(d.unique_recipients)}</value>
+        </div>
+        <div class="stat">
+          <label>Total Transfers</label>
+          <value>${fmtInt(d.total_transfers)}</value>
+        </div>
+        <div class="stat">
+          <label>Median Dust</label>
+          <value class="accent">${fmt(d.median_value)}</value>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">
+      Collection Wallets
+      <span style="color:var(--link)">${noCollection ? 'none found' : d.collection_wallets.length}</span>
+    </div>
+
+    ${noCollection
+      ? `<div class="no-results">No collection wallets found yet.<br>Index may still be building.</div>`
+      : d.collection_wallets.map(cw => `
+        <div class="cw-row" data-addr="${cw.address}" onclick="selectCollection('${cw.address}')">
+          <div>
+            <div class="addr">${shortAddr(cw.address)}</div>
+            <div class="cw-meta">
+              <span class="vc">${fmtInt(cw.vanity_count)} vanity wallets</span>
+              <span>${fmtInt(cw.tx_count)} txs</span>
+            </div>
+          </div>
+          <div class="forwarded">${fmt(cw.total_forwarded)}</div>
+        </div>
+      `).join('')
+    }
+  `
+}
+
+// ── Collection wallet selection ────────────────────────────────────────────────
+async function selectCollection(addr) {
+  S.selectedCollection = addr
+
+  qs('.cw-row').forEach(el => el.classList.remove('active'))
+  const el = q(`.cw-row[data-addr="${addr}"]`)
+  if (el) el.classList.add('active')
+
+  const drillBody = q('#drill-body')
+  drillBody.innerHTML = loading()
+  q('#p-drill .panel-title').textContent = 'Vanity Wallets → Collection'
+
+  try {
+    const senders = await api(`collection/${addr}`)
+    renderCollectionSenders(addr, senders)
+  } catch(e) {
+    drillBody.innerHTML = `<div class="no-results">Error: ${e.message}</div>`
+  }
+}
+
+function renderCollectionSenders(collectionAddr, senders) {
+  const body = q('#drill-body')
+  if (!senders.length) {
+    body.innerHTML = `
+      <div class="breadcrumb">Collection: <span>${shortAddr(collectionAddr)}</span></div>
+      <div class="no-results">No senders found above threshold.</div>
+    `
+    return
+  }
+  const maxAmt = Math.max(...senders.map(s => s.total_sent))
+  body.innerHTML = `
+    <div class="breadcrumb">
+      Collection wallet
+      <span class="sep">›</span>
+      ${addrChip(collectionAddr, '')}
+    </div>
+    <div class="section-label">
+      Vanity Wallets Sending Here
+      <span style="color:var(--safe)">${senders.length}</span>
+    </div>
+    ${senders.map(s => `
+      <div class="sender-row" onclick="openVanityModal('${s.from_addr}')">
+        <div>
+          <div class="addr">${shortAddr(s.from_addr)}</div>
+          <div class="s-meta">
+            <span>${fmtInt(s.tx_count)} txs</span>
+            ${s.symbol ? `<span class="token-badge">${s.symbol}</span>` : `<span style="font-family:var(--font-mono);font-size:9px">${shortAddr(s.contract)}</span>`}
+          </div>
+        </div>
+        <div class="amount ${s.total_sent >= maxAmt * 0.1 ? 'large' : ''}">${fmt(s.total_sent)}</div>
+      </div>
+    `).join('')}
+  `
+}
+
+// ── Vanity modal ───────────────────────────────────────────────────────────────
+async function openVanityModal(addr) {
+  q('#modal-addr').textContent = addr
+  q('#modal-body').innerHTML = loading()
+  q('#modal-overlay').classList.add('open')
+
+  try {
+    const sources = await api(`vanity/${addr}`)
+    renderVanitySources(addr, sources)
+  } catch(e) {
+    q('#modal-body').innerHTML = `<div class="no-results">Error: ${e.message}</div>`
+  }
+}
+
+function renderVanitySources(addr, sources) {
+  const body = q('#modal-body')
+  if (!sources.length) {
+    body.innerHTML = `<div class="no-results">No incoming transfers found.</div>`
+    return
+  }
+  const maxAmt = Math.max(...sources.map(s => s.total_received))
+  body.innerHTML = `
+    <div class="section-label">
+      Incoming transfers to vanity wallet
+      <span style="color:var(--link)">${sources.length} sources</span>
+    </div>
+    ${sources.map(s => `
+      <div class="source-row">
+        <div>
+          <div class="addr">${shortAddr(s.from_addr)}
+            <a href="https://etherscan.io/address/${s.from_addr}" target="_blank" class="escan" style="margin-left:6px">↗</a>
+          </div>
+          <div class="s-meta">
+            <span>${fmtInt(s.tx_count)} txs</span>
+            ${s.symbol ? `<span class="token-badge">${s.symbol}</span>` : `<span style="font-family:var(--font-mono);font-size:9px">${shortAddr(s.contract)}</span>`}
+          </div>
+        </div>
+        <div class="amount ${s.total_received < 0.001 ? 'dust' : ''}">${fmt(s.total_received)}</div>
+      </div>
+    `).join('')}
+  `
+}
+
+function closeModal() {
+  q('#modal-overlay').classList.remove('open')
+}
+q('#modal-overlay').addEventListener('click', e => {
+  if (e.target === q('#modal-overlay')) closeModal()
+})
+
+// ── Helpers ────────────────────────────────────────────────────────────────────
+function resetDetail() {
+  q('#detail-body').innerHTML = `<div class="empty-state"><div class="icon">◎</div><p>Select a contract</p></div>`
+}
+function resetDrill() {
+  q('#drill-body').innerHTML = `<div class="empty-state"><div class="icon">◉</div><p>Select a collection wallet</p></div>`
+  q('#p-drill .panel-title').textContent = 'Drill Down'
+}
+
+// ── Start ──────────────────────────────────────────────────────────────────────
+boot()
+</script>
+</body>
+</html>

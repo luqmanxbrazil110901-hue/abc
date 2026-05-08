@@ -1,0 +1,11 @@
+# compiled binaries
+/api
+/detector
+/indexer
+/pricefetcher
+bin/
+
+# editor
+.idea/
+.vscode/
+*.swp

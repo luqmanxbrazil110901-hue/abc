@@ -1,0 +1,62 @@
+address,label,category
+# --- zero / burn ---
+0x0000000000000000000000000000000000000000,Zero Address,burn
+0x000000000000000000000000000000000000dead,Burn Address,burn
+# --- Uniswap ---
+0x000000000004444c5dc75cb358380d2e3de08a90,Uniswap V4 Pool Manager,uniswap
+0x3fC91A3afd70395Cd496C647d5a6CC9D4B2b7FAD,Uniswap Universal Router,uniswap
+0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45,Uniswap V3 Router 2,uniswap
+0xE592427A0AEce92De3Edee1F18E0157C05861564,Uniswap V3 Router,uniswap
+0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D,Uniswap V2 Router,uniswap
+0x000000000022D473030F116dDEE9F6B43aC78BA3,Permit2,uniswap
+0xe0554a476a092703abdb3ef35c80e0d76d32939f,Uniswap V3 WBTC/ETH 0.3%,uniswap_pool
+0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640,Uniswap V3 USDC/ETH 0.05%,uniswap_pool
+0x11b815efb8f581194ae79006d24e0d814b7697f6,Uniswap V3 WETH/USDT 0.05%,uniswap_pool
+0x4e68ccd3e89f51c3074ca5072bbac773960dfa36,Uniswap V3 WETH/USDT 0.3%,uniswap_pool
+0x60594a405d53811d3bc4766596efd80fd545a270,Uniswap V3 DAI/WETH 0.05%,uniswap_pool
+0x3416cf6c708da44db2624d63ea0aaef7113527c6,Uniswap V3 USDC/USDT 0.01%,uniswap_pool
+0xc7bbec68d12a0d1830360f8ec58fa599ba1b0e9b,Uniswap V3 USDT 0.01%,uniswap_pool
+0x7f54f05635d15cde17a49502fedb9d1803a3be8a,Uniswap V3 WBTC/USDT,uniswap_pool
+0x52aa899454998be5b000ad077a46bbe360f4e497,Uniswap V3 USDT/ETH,uniswap_pool
+0x9a772018fbd77fcd2d25657e5c547baff3fd7d16,Uniswap V3 WBTC/USDC,uniswap_pool
+0x5ae13baaef0620fdae1d355495dc51a17adb4082,Uniswap V3 PAXG/USDC,uniswap_pool
+0x4c3ccc98c01103be72bcfd29e1d2454c98d1a6e3,Uniswap V3 Pool,uniswap_pool
+0x8f10b468b06c6fd214b65f87778827f7d113f996,Uniswap V3 Pool,uniswap_pool
+0x56534741cd8b152df6d48adf7ac51f75169a83b2,Uniswap V3 Pool,uniswap_pool
+# --- CoW Protocol ---
+0x9008D19f58AAbD9eD0D60971565AA8510560ab41,CoW Protocol Settlement,protocol
+# --- Aave ---
+0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2,Aave V3 Pool,protocol
+0x7d2768dE32b0b80b7a3454c06BdAc94A69DDc7A9,Aave V2 Pool,protocol
+0x98c23e9d8f34fefb1b7bd6a91b7ff122f4e16f5c,Aave V3 USDC,protocol
+0x23878914efe38d27c4d67ab83ed1b93a74d4086a,Aave V3 USDT,protocol
+# --- 1inch ---
+0x1111111254EEB25477B68fb85Ed929f73A960582,1inch V5 Router,dex
+0x111111125421cA6dc452d289314280a0f8842A65,1inch V6 Router,dex
+# --- Paraswap ---
+0xDEF171Fe48CF0115B1d80b88dc8eAB59176FEe57,Paraswap V5,dex
+0x216b4b4ba9f3e719726886d34a177484278bfcae,Paraswap V4,dex
+# --- Curve ---
+0xbEbc44782C7dB0a1A60Cb6fe97d0b483032FF1C7,Curve 3pool,protocol
+0xA5407eAE9Ba41422680e2e00537571bcC53efBfD,Curve sUSD pool,protocol
+0xDC24316b9AE028F1497c275EB9192a3Ea0f67022,Curve stETH pool,protocol
+# --- LI.FI ---
+0x89c6340b1a1f4b25d36cd8b063d49045caf3f818,LI.FI Permit2 Proxy,protocol
+# --- Binance ---
+0x28C6c06298d514Db089934071355E5743bf21d60,Binance Hot Wallet 14,cex
+0xDFd5293D8e347dFe59E90eFd55b2956a1343963d,Binance Hot Wallet 2,cex
+0x21a31Ee1afC51d94C2eFcCAa2092aD1028285549,Binance Hot Wallet 5,cex
+0xF977814e90dA44bFA03b6295A0616a897441aceC,Binance Hot Wallet 8,cex
+0xBE0eB53F46cd790Cd13851d5EFf43D12404d33E8,Binance Cold Wallet,cex
+# --- Coinbase ---
+0x71660c4005BA85c37ccec55d0C4493E66Fe775d3,Coinbase Hot Wallet,cex
+0xa9D1e08C7793af67e9d92fe308d5697FB81d3E43,Coinbase Prime,cex
+0x503828976D22510aad0201ac7EC88293211D23Da,Coinbase 2,cex
+# --- Kraken ---
+0x2910543Af39abA0Cd09dBb2D50200b3E800A63D2,Kraken Hot Wallet,cex
+0x0A869d79a7052C7f1b55a8EbabbEa3420F0D1E13,Kraken Hot Wallet 2,cex
+# --- OKX ---
+0x6cC5F688a315f3dC28A7781717a9A798a59fDA7b,OKX Hot Wallet,cex
+0x98EC059Dc3aDFBdd63429454aEB0c990FBA4A128,OKX Hot Wallet 2,cex
+# --- Bybit ---
+0xf89d7b9c864f589bbF53a82105107622B35EaA40,Bybit Hot Wallet,cex
